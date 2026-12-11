@@ -27,7 +27,7 @@ export const FACILITY_FLOOR_IMAGE = '/images/factory/facility-line.webp'; // Abo
 export const FILLING_LINE_IMAGE = '/images/factory/purified-line.webp'; // MAI WADI cans on the filling line, 1416×1111 (Products → Purified & certified card)
 export const DELIVERY_IMAGE = '/images/delivery/truck.jpg'; // MAI WADI truck, landscape
 export const DELIVERY_SCENE_IMAGE = '/images/delivery/truck-numbers.webp'; // 16:9 crop of truck.jpg showing the phone numbers, 1280×720 (Reliable delivery card)
-export const DELIVERY_BANNER_IMAGE = '/images/delivery/delivery-truck.webp'; // worker + truck at the warehouse, 1416×1111 (Delivery section, Home & About)
+export const DELIVERY_BANNER_IMAGE = '/images/delivery/delivery-team.webp'; // worker with pallet of cans beside the truck, 1213×960 (Delivery section, Home & About)
 /** Inner-page hero can (About, Products, Contact): the 18.9L can cut out of its photo, transparent, 461×900. */
 export const WATER_HERO = { src: '/images/hero/can-cutout.webp', alt: 'MAI WADI 18.9L water can', width: 461, height: 900 };
 export const MISSION_IMAGE = '/images/about/mission-drop.webp'; // MAI WADI water drop (About → Our mission, 716×656)

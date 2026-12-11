@@ -110,9 +110,9 @@ export function DeliverySection() {
       */}
       <div className="relative isolate overflow-hidden @container rounded-3xl bg-[linear-gradient(180deg,#ffffff_60%,#eaf4fc_100%)] shadow-[0_18px_48px_-28px_rgb(11_30_71/0.35)] ring-1 ring-ocean/10">
         {/* lg+: photo covers the right 60% (starting just under the curve tip) at full card height, so the worker stays visible. */}
-        <div className="relative aspect-[1416/1111] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[60%]">
-          <img src={DELIVERY_BANNER_IMAGE} alt="MAI WADI team loading water cans beside the delivery truck" width={1416} height={1111} loading="lazy" decoding="async"
-            className="size-full object-cover lg:object-[20%_60%]" />
+        <div className="relative aspect-[1213/960] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[60%]">
+          <img src={DELIVERY_BANNER_IMAGE} alt="MAI WADI delivery worker with a pallet of water cans beside the delivery truck" width={1213} height={960} loading="lazy" decoding="async"
+            className="size-full object-cover lg:object-[30%_center]" />
         </div>
         {/* Curved white panel (lg+), its right edge an elliptical arc over the photo; the wave is clipped inside it. */}
         <div aria-hidden="true" className="absolute inset-y-0 left-0 isolate hidden w-[41%] overflow-hidden bg-[linear-gradient(160deg,#ffffff_55%,#eef6fd_100%)] shadow-[14px_0_40px_-22px_rgb(11_30_71/0.35)] [border-radius:0_9%_9%_0/0_50%_50%_0] lg:block">
