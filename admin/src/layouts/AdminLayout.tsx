@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { ExternalLink, Image, LayoutDashboard, LogOut, Mail, Menu, Package, Settings, ShoppingBag, Tags, Users, X } from 'lucide-react';
+import { ExternalLink, Image, LayoutDashboard, LogOut, Mail, Menu, Package, Settings, ShoppingBag, Star, Tags, Users, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import Logo from '../components/Logo';
 import { SITE_URL } from '../services/api';
@@ -14,6 +14,7 @@ const NAV = [
   { to: '/banners', label: 'Banners', icon: Image },
   { to: '/customers', label: 'Customers', icon: Users },
   { to: '/inquiries', label: 'Inquiries', icon: Mail },
+  { to: '/reviews', label: 'Reviews', icon: Star },
   { to: '/settings', label: 'Site settings', icon: Settings },
 ];
 

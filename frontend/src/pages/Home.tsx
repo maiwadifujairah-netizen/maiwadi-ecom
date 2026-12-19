@@ -8,6 +8,7 @@ import HeroBanner from '../components/HeroBanner';
 import CustomerLogos from '../components/CustomerLogos';
 import ProductCard from '../components/ProductCard';
 import ProductShowcase from '../components/ProductShowcase';
+import Reviews from '../components/Reviews';
 import { DeliverySection, FEATURED_URL, FactoryImage, FeatureStrip } from '../components/BrandSections';
 import { HIGHLIGHTS } from '../utils/brand';
 import { EmptyState, ErrorState, Loading } from '../components/States';
@@ -117,6 +118,7 @@ export default function Home() {
       <BannerCarousel banners={promos} />
       <CustomerLogos />
       <DeliverySection />
+      <Reviews products={featured.data?.items} />
     </>
   );
 }

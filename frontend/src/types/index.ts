@@ -27,6 +27,8 @@ export interface Settings {
   aboutIntro: string; aboutMission: string; aboutValues: Block[]; aboutDelivery: string;
 }
 
+export interface Review { _id: string; customerName: string; rating: number; comment: string; product: { _id: string; name: string; slug: string } | null; createdAt: string }
+
 export interface User { id: string; name: string; email: string; phone: string; role: 'customer' | 'admin' }
 
 export const ORDER_STATUSES = ['Pending', 'Confirmed', 'Processing', 'Out for Delivery', 'Delivered', 'Cancelled'] as const;

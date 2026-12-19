@@ -48,6 +48,12 @@ export interface Order {
 
 export interface Inquiry { _id: string; name: string; email: string; phone: string; message: string; status: 'new' | 'read' | 'resolved'; createdAt: string }
 
+export type ReviewStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+export interface Review {
+  _id: string; customerName: string; email: string; phone: string; rating: number; comment: string;
+  product: { _id: string; name: string; slug: string } | null; status: ReviewStatus; createdAt: string;
+}
+
 export interface Customer { _id: string; name: string; email: string; phone: string; status: 'active' | 'blocked'; createdAt: string; orders?: number; spent?: number }
 
 export interface Paged<T> { items: T[]; total: number; page: number; pages: number }

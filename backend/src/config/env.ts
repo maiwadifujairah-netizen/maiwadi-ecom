@@ -19,6 +19,18 @@ export const env = {
   cookieSameSite: (process.env.COOKIE_SAMESITE === 'none' ? 'none' : 'lax') as 'lax' | 'none',
   // Google Web OAuth client ID (same one the website + admin use). Unset = Google sign-in disabled.
   googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() || '',
+  // Public base URL of this API (e.g. https://mai-wadi-api.onrender.com), used for links in emails
+  backendPublicUrl: (process.env.BACKEND_PUBLIC_URL || `http://localhost:${Number(process.env.PORT) || 5000}`).replace(/\/+$/, ''),
+  // Admin panel origin, for the "Open Reviews" link in emails
+  adminPanelUrl: (process.env.ADMIN_PANEL_URL || 'http://localhost:5174').replace(/\/+$/, ''),
+  adminNotificationEmail: process.env.ADMIN_NOTIFICATION_EMAIL?.trim() || '',
+  smtp: {
+    host: process.env.SMTP_HOST?.trim() || '',
+    port: Number(process.env.SMTP_PORT) || 587,
+    user: process.env.SMTP_USER?.trim() || '',
+    pass: process.env.SMTP_PASS || '',
+    from: process.env.SMTP_FROM?.trim() || process.env.SMTP_USER?.trim() || '',
+  },
   cloudinary: {
     cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
     api_key: process.env.CLOUDINARY_API_KEY,
@@ -31,6 +43,7 @@ export const env = {
 };
 
 export const cloudinaryEnabled = Boolean(env.cloudinary.cloud_name && env.cloudinary.api_key && env.cloudinary.api_secret);
+export const mailEnabled = Boolean(env.smtp.host && env.smtp.from && env.adminNotificationEmail);
 export const razorpayEnabled = Boolean(env.razorpay.keyId && env.razorpay.keySecret);
 
 if (env.isProd && env.jwtSecret.length < 32) throw new Error('JWT_SECRET must be at least 32 characters in production');

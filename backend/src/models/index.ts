@@ -143,6 +143,24 @@ const inquirySchema = new Schema(
 );
 export const Inquiry = model('Inquiry', inquirySchema);
 
+// ---------- Customer review (shown on the storefront only once APPROVED) ----------
+export const REVIEW_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'] as const;
+const reviewSchema = new Schema(
+  {
+    customerName: { type: String, required: true, trim: true },
+    email: { type: String, default: '' },
+    phone: { type: String, default: '' },
+    rating: { type: Number, required: true, min: 1, max: 5 },
+    comment: { type: String, required: true },
+    product: { type: Schema.Types.ObjectId, ref: 'Product', default: null },
+    status: { type: String, enum: REVIEW_STATUSES, default: 'PENDING', index: true },
+    // SHA-256 of the one-time token in the admin email; removed once the review is moderated
+    approvalToken: { type: String, unique: true, sparse: true, select: false },
+  },
+  opts,
+);
+export const Review = model('Review', reviewSchema);
+
 // ---------- Site settings (singleton: editable brand content + contact + delivery fee) ----------
 const settingsSchema = new Schema(
   {

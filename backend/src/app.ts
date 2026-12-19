@@ -12,6 +12,7 @@ import { bannersRouter } from './routes/banners.js';
 import { ordersRouter } from './routes/orders.js';
 import { customersRouter } from './routes/customers.js';
 import { contactRouter } from './routes/contact.js';
+import { reviewsRouter } from './routes/reviews.js';
 import { settingsRouter } from './routes/settings.js';
 import { dashboardRouter } from './routes/dashboard.js';
 import { uploadsRouter } from './routes/uploads.js';
@@ -40,6 +41,7 @@ export function createApp() {
   app.use('/api/orders', ordersRouter);
   app.use('/api/customers', customersRouter);
   app.use('/api/contact', contactRouter);
+  app.use('/api/reviews', reviewsRouter);
   app.use('/api/settings', settingsRouter);
   app.use('/api/admin/dashboard', dashboardRouter);
   app.use('/api/uploads', uploadsRouter);

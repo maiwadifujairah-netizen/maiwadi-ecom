@@ -42,6 +42,25 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+      # Review emails. Approve/Reject links go through the website's /api proxy to this service.
+      # SMTP unset = reviews still work in Admin → Reviews, just no email. If Render blocks 465/587 on this
+      # plan, use an SMTP provider on port 2525 (Brevo, SendGrid, Mailgun) and set SMTP_PORT=2525.
+      - key: ADMIN_NOTIFICATION_EMAIL
+        sync: false
+      - key: BACKEND_PUBLIC_URL
+        value: https://maiwadi.biz
+      - key: ADMIN_PANEL_URL
+        value: https://admin.maiwadi.biz
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
       - key: RAZORPAY_KEY_ID
         sync: false
       - key: RAZORPAY_KEY_SECRET

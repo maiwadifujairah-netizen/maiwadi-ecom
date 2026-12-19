@@ -5,7 +5,7 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 
 const mongo = await MongoMemoryServer.create();
 // Fake Razorpay keys: the gateway is stubbed below, so nothing reaches Razorpay
-Object.assign(process.env, { MONGODB_URI: mongo.getUri(), JWT_SECRET: 'test-secret', ADMIN_EMAIL: 'admin@test.com', ADMIN_PASSWORD: 'supersecret1', NODE_ENV: 'test', RAZORPAY_KEY_ID: 'rzp_test_fake', RAZORPAY_KEY_SECRET: 'fake_secret', GOOGLE_CLIENT_ID: 'test-client.apps.googleusercontent.com' });
+Object.assign(process.env, { MONGODB_URI: mongo.getUri(), JWT_SECRET: 'test-secret', ADMIN_EMAIL: 'admin@test.com', ADMIN_PASSWORD: 'supersecret1', NODE_ENV: 'test', RAZORPAY_KEY_ID: 'rzp_test_fake', RAZORPAY_KEY_SECRET: 'fake_secret', GOOGLE_CLIENT_ID: 'test-client.apps.googleusercontent.com', SMTP_HOST: 'smtp.test', SMTP_FROM: 'noreply@test.com', ADMIN_NOTIFICATION_EMAIL: 'owner@test.com' });
 const { connectDB } = await import('./config/db.js');
 const { seed } = await import('./seed.js');
 const { createApp } = await import('./app.js');
@@ -413,4 +413,43 @@ test('google sign-in: register, login, linking, admin-only rules', async () => {
   assert.deepEqual([adm.status, adm.body.user.role, adm.cookie?.split('=')[0]], [200, 'admin', 'mw_admin_token']);
   assert.equal((await call('/admin/dashboard', { cookie: adm.cookie, admin: true })).status, 200);
   assert.equal((await User.findOne({ email: 'admin@test.com' }).select('+password'))?.password?.startsWith('$2'), true); // hash untouched
+});
+
+test('reviews: pending until approved, one-time email links, admin moderation', async () => {
+  const { mailer } = await import('./services/mail.js');
+  const sent: { to: string; html: string }[] = [];
+  mailer.send = async (m) => { sent.push(m); };
+  const admin = (await call('/auth/login', { method: 'POST', admin: true, body: { email: 'admin@test.com', password: 'supersecret1' } })).cookie;
+  const submit = (body: object) => call('/reviews', { method: 'POST', body });
+
+  assert.equal((await submit({ customerName: 'A', rating: 6, comment: 'short' })).status, 400);
+  assert.equal((await submit({ customerName: 'Sara <b>', rating: 5, comment: 'Lovely <script>x</script> water' })).status, 201);
+  assert.equal((await call('/reviews/approved')).body.length, 0); // pending is never public
+  await new Promise((r) => setImmediate(r));
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, 'owner@test.com');
+  assert.ok(!sent[0].html.includes('<script>') && sent[0].html.includes('&lt;script&gt;'));
+  const link = sent[0].html.match(/href="([^"]+action=approve)"/)![1].replace(/&amp;/g, '&');
+  const path = link.slice(link.indexOf('/api') + 4);
+
+  // GET only confirms (mail scanners open links); POST decides, once
+  const page = async (method: string) => { const r = await fetch(base + path, { method }); return { status: r.status, text: await r.text() }; };
+  assert.match((await page('GET')).text, /Approve this review\?/);
+  assert.equal((await call('/reviews/approved')).body.length, 0);
+  assert.match((await page('POST')).text, /Review Approved &amp; Published Live/);
+  const live = (await call('/reviews/approved')).body;
+  assert.deepEqual([live.length, live[0].customerName, live[0].email], [1, 'Sara <b>', undefined]);
+  assert.equal((await page('POST')).status, 410); // token retired
+  assert.equal((await page('GET')).status, 410);
+
+  // admin panel: protected, filters, reject, delete
+  assert.equal((await call('/reviews/admin')).status, 401);
+  await submit({ customerName: 'Omar', rating: 2, comment: 'Delivery was late today', email: '' });
+  const pending = (await call('/reviews/admin?status=PENDING', { cookie: admin, admin: true })).body;
+  assert.equal(pending.total, 1);
+  const id = pending.items[0]._id;
+  assert.equal((await call(`/reviews/${id}/status`, { method: 'PATCH', cookie: admin, admin: true, body: { status: 'REJECTED' } })).body.status, 'REJECTED');
+  assert.equal((await call('/reviews/approved')).body.length, 1);
+  assert.equal((await call(`/reviews/${id}`, { method: 'DELETE', cookie: admin, admin: true })).status, 200);
+  assert.equal((await call('/reviews/admin', { cookie: admin, admin: true })).body.total, 1);
 });
