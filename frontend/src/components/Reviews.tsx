@@ -72,6 +72,28 @@ export default function Reviews({ product }: { product?: Product }) {
 
   return (
     <section id="reviews" className="container-x section-y">
+      {/* Approved reviews first, full width, so they never push the brand card down; divider below */}
+      {reviews?.length ? (
+        <div className="mb-12 border-b border-slate-200/70 pb-10 sm:mb-14">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <h2 className="text-2xl font-bold sm:text-3xl">Client <span className="text-ocean">reviews</span></h2>
+            <div className="flex items-center gap-3 text-sm text-muted">
+              <Stars value={avg} className="size-5" /> <span><b className="text-ink">{avg.toFixed(1)}</b> from {reviews.length} review{reviews.length > 1 ? 's' : ''}</span>
+            </div>
+          </div>
+          <ul className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {reviews.map((r) => (
+              <li key={r._id} className="card flex flex-col p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-3"><Stars value={r.rating} /><Quote className="size-5 text-ocean/25" aria-hidden="true" /></div>
+                <p className="mt-3 flex-1 text-sm leading-relaxed whitespace-pre-line text-ink/80">{r.comment}</p>
+                <p className="mt-4 text-sm font-bold text-ink">{r.customerName}</p>
+                <p className="text-xs text-muted">{r.product && !product ? `${r.product.name} · ` : ''}{new Date(r.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       <div className="grid items-start gap-6 lg:grid-cols-[1.2fr_1fr] lg:gap-10">
         {/* Stretches to the form's height on lg so the empty state fills the column instead of leaving blank space */}
         <div className="flex flex-col lg:self-stretch">
@@ -151,28 +173,6 @@ export default function Reviews({ product }: { product?: Product }) {
           )}
         </div>
       </div>
-
-      {/* Approved reviews get their own full-width block so they never push the brand card down */}
-      {reviews?.length ? (
-        <div className="mt-12 border-t border-slate-200/70 pt-10 sm:mt-14">
-          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-            <h3 className="text-2xl font-bold sm:text-3xl">Client <span className="text-ocean">reviews</span></h3>
-            <div className="flex items-center gap-3 text-sm text-muted">
-              <Stars value={avg} className="size-5" /> <span><b className="text-ink">{avg.toFixed(1)}</b> from {reviews.length} review{reviews.length > 1 ? 's' : ''}</span>
-            </div>
-          </div>
-          <ul className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {reviews.map((r) => (
-              <li key={r._id} className="card flex flex-col p-5 sm:p-6">
-                <div className="flex items-center justify-between gap-3"><Stars value={r.rating} /><Quote className="size-5 text-ocean/25" aria-hidden="true" /></div>
-                <p className="mt-3 flex-1 text-sm leading-relaxed whitespace-pre-line text-ink/80">{r.comment}</p>
-                <p className="mt-4 text-sm font-bold text-ink">{r.customerName}</p>
-                <p className="text-xs text-muted">{r.product && !product ? `${r.product.name} · ` : ''}{new Date(r.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
     </section>
   );
 }
