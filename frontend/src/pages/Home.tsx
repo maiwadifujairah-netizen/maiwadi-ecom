@@ -118,7 +118,7 @@ export default function Home() {
       <BannerCarousel banners={promos} />
       <CustomerLogos />
       <DeliverySection />
-      <Reviews products={featured.data?.items} />
+      <Reviews />
     </>
   );
 }

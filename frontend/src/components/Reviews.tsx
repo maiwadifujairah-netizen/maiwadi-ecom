@@ -4,10 +4,11 @@ import { useFetch } from '../hooks/useFetch';
 import { api, errorMessage } from '../services/api';
 import { EMAIL_RE } from '../pages/Contact';
 import { Spinner } from './States';
+import { WATER_HERO } from '../utils/brand';
 import type { Product, Review } from '../types';
 
-type Form = { customerName: string; rating: number; comment: string; email: string; phone: string; product: string };
-const EMPTY: Form = { customerName: '', rating: 0, comment: '', email: '', phone: '', product: '' };
+type Form = { customerName: string; rating: number; comment: string; email: string; phone: string };
+const EMPTY: Form = { customerName: '', rating: 0, comment: '', email: '', phone: '' };
 type Errors = Partial<Record<keyof Form, string>>;
 const TRUST = [
   { icon: ShieldCheck, label: 'Pure & Quality Checked' },
@@ -33,9 +34,9 @@ const Stars = ({ value, className = 'size-4' }: { value: number; className?: str
 
 /**
  * Approved reviews + "Write a review" form. New reviews stay hidden until an admin approves them.
- * `product` (product page): shows that product's reviews and attaches new ones to it; otherwise `products` fills an optional picker.
+ * `product` (product page): shows that product's reviews and attaches new ones to it.
  */
-export default function Reviews({ products = [], product }: { products?: Product[]; product?: Product }) {
+export default function Reviews({ product }: { product?: Product }) {
   const { data: reviews } = useFetch<Review[]>(product ? `/reviews/approved?product=${product._id}` : '/reviews/approved', true);
   const [form, setForm] = useState<Form>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
@@ -52,7 +53,7 @@ export default function Reviews({ products = [], product }: { products?: Product
     setState('sending');
     setServerError('');
     try {
-      await api.post('/reviews', { ...form, product: product?._id ?? (form.product || null) });
+      await api.post('/reviews', { ...form, product: product?._id ?? null });
       setState('sent');
       setForm(EMPTY);
     } catch (err) {
@@ -91,22 +92,32 @@ export default function Reviews({ products = [], product }: { products?: Product
               ))}
             </ul>
           </>
-        ) : (
-          <div className="mt-5 flex flex-1 flex-col justify-center rounded-3xl border-2 border-dashed border-ocean/20 bg-mist/60 p-6 sm:p-8">
-            <span className="grid size-12 place-items-center rounded-full bg-white text-amber-400 shadow-sm ring-1 ring-ocean/10"><Star className="size-6 fill-amber-400" aria-hidden="true" /></span>
-            <p className="mt-4 text-lg font-bold text-ink">No reviews yet</p>
-            <p className="mt-1 max-w-md text-sm leading-relaxed text-muted">
-              {product ? `Be the first to share your experience with ${product.name}.` : 'Be the first to share your experience with MAI WADI.'}
-            </p>
-            <ul className="mt-5 grid gap-2.5 sm:grid-cols-3 sm:gap-3">
+        ) : null}
+        {/* Brand card: fills the column (flex-1) so it matches the form's height on lg; the cut-out can is never cropped */}
+        <div className="mt-5 flex flex-1 items-center gap-4 overflow-hidden rounded-3xl bg-[linear-gradient(160deg,#f5faff_0%,#e4f1fc_100%)] p-5 shadow-[0_18px_48px_-30px_rgb(0_119_204/0.45)] ring-1 ring-ocean/10 sm:gap-6 sm:p-7">
+          <div className="min-w-0 flex-1">
+            {!reviews?.length && (
+              <>
+                <span className="grid size-11 place-items-center rounded-full bg-white text-amber-400 shadow-sm ring-1 ring-ocean/10"><Star className="size-5 fill-amber-400" aria-hidden="true" /></span>
+                <p className="mt-3 text-lg font-bold text-ink">No reviews yet</p>
+                <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">
+                  {product ? `Be the first to share your experience with ${product.name}.` : 'Be the first to share your experience with MAI WADI.'}
+                </p>
+              </>
+            )}
+            <ul className={`grid gap-2 ${reviews?.length ? '' : 'mt-5'}`}>
               {TRUST.map(({ icon: Icon, label }) => (
-                <li key={label} className="flex items-center gap-2.5 rounded-xl bg-white/80 px-3 py-2.5 text-[13px] leading-tight font-medium text-ink/80 ring-1 ring-ocean/10">
+                <li key={label} className="flex items-center gap-2.5 rounded-xl bg-white/85 px-3 py-2.5 text-[13px] leading-tight font-medium text-ink/80 ring-1 ring-ocean/10">
                   <Icon className="size-4.5 shrink-0 text-ocean" strokeWidth={1.75} aria-hidden="true" /> {label}
                 </li>
               ))}
             </ul>
           </div>
-        )}
+          <div className="w-24 shrink-0 bg-[radial-gradient(closest-side,rgb(255_255_255/0.95),transparent)] sm:w-32 lg:w-36 xl:w-40">
+            <img src={WATER_HERO.src} alt={WATER_HERO.alt} width={WATER_HERO.width} height={WATER_HERO.height} loading="lazy" decoding="async"
+              className="h-auto w-full object-contain drop-shadow-[0_18px_22px_rgb(0_119_204/0.28)]" />
+          </div>
+        </div>
       </div>
 
       <div className="card h-fit p-5 sm:p-6 lg:sticky lg:top-28">
@@ -146,15 +157,7 @@ export default function Reviews({ products = [], product }: { products?: Product
               {field('email', 'Email (optional)', { type: 'email', autoComplete: 'email' })}
               {field('phone', 'Phone (optional)', { type: 'tel', autoComplete: 'tel' })}
             </div>
-            {product ? <p className="text-sm text-muted">Reviewing <b className="text-ink">{product.name}</b></p> : products.length > 0 && (
-              <div>
-                <label htmlFor="rv-product" className="label">Product (optional)</label>
-                <select id="rv-product" className="input" value={form.product} onChange={set('product')}>
-                  <option value="">General review</option>
-                  {products.map((p) => <option key={p._id} value={p._id}>{p.name}</option>)}
-                </select>
-              </div>
-            )}
+            {product && <p className="text-sm text-muted">Reviewing <b className="text-ink">{product.name}</b></p>}
             <p className="-mt-1.5 text-xs text-muted">Your email and phone are never shown publicly.</p>
             {serverError && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{serverError}</p>}
             <button type="submit" className="btn-primary" disabled={state === 'sending'}>
