@@ -50,8 +50,10 @@ async function notifyAdmin(r: InstanceType<typeof Review>, productName: string |
   });
 }
 
-export const listApproved = async (_req: Request, res: Response) => {
-  const items = await Review.find({ status: 'APPROVED' }).sort({ createdAt: -1 }).limit(30)
+export const listApproved = async (req: Request, res: Response) => {
+  const product = String(req.query.product ?? '');
+  const filter: Record<string, unknown> = { status: 'APPROVED', ...(/^[a-f\d]{24}$/i.test(product) && { product }) };
+  const items = await Review.find(filter).sort({ createdAt: -1 }).limit(30)
     .select('customerName rating comment product createdAt').populate('product', 'name slug').lean();
   res.json(items);
 };

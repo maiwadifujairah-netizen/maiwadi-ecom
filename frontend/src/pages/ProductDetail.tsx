@@ -8,6 +8,7 @@ import { useSite } from '../context/SiteContext';
 import { useUI } from '../context/UIContext';
 import ProductCard, { canBuy } from '../components/ProductCard';
 import QuantitySelector from '../components/QuantitySelector';
+import Reviews from '../components/Reviews';
 import StockBadge from '../components/StockBadge';
 import { WhatsAppIcon } from '../components/icons';
 import { ErrorState, Img, Loading } from '../components/States';
@@ -33,6 +34,7 @@ export default function ProductDetail() {
   const images = p.images.length ? p.images : [''];
 
   return (
+    <>
     <div className="container-x py-8 sm:py-12">
       <nav className="mb-8 flex items-center gap-1 text-sm font-medium text-muted" aria-label="Breadcrumb">
         <Link to="/" className="hover:text-ocean">Home</Link><ChevronRight className="size-4" />
@@ -101,5 +103,7 @@ export default function ProductDetail() {
         </section>
       )}
     </div>
+    <Reviews product={p} />
+    </>
   );
 }

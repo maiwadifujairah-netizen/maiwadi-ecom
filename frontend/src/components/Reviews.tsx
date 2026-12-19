@@ -26,9 +26,12 @@ const Stars = ({ value, className = 'size-4' }: { value: number; className?: str
   </span>
 );
 
-/** Approved reviews + "Write a review" form. New reviews stay hidden until an admin approves them. */
-export default function Reviews({ products = [] }: { products?: Product[] }) {
-  const { data: reviews } = useFetch<Review[]>('/reviews/approved', true);
+/**
+ * Approved reviews + "Write a review" form. New reviews stay hidden until an admin approves them.
+ * `product` (product page): shows that product's reviews and attaches new ones to it; otherwise `products` fills an optional picker.
+ */
+export default function Reviews({ products = [], product }: { products?: Product[]; product?: Product }) {
+  const { data: reviews } = useFetch<Review[]>(product ? `/reviews/approved?product=${product._id}` : '/reviews/approved', true);
   const [form, setForm] = useState<Form>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle');
@@ -44,7 +47,7 @@ export default function Reviews({ products = [] }: { products?: Product[] }) {
     setState('sending');
     setServerError('');
     try {
-      await api.post('/reviews', { ...form, product: form.product || null });
+      await api.post('/reviews', { ...form, product: product?._id ?? (form.product || null) });
       setState('sent');
       setForm(EMPTY);
     } catch (err) {
@@ -77,12 +80,12 @@ export default function Reviews({ products = [] }: { products?: Product[] }) {
                   <div className="flex items-center justify-between gap-3"><Stars value={r.rating} /><Quote className="size-5 text-ocean/25" aria-hidden="true" /></div>
                   <p className="mt-3 flex-1 text-sm leading-relaxed whitespace-pre-line text-ink/80">{r.comment}</p>
                   <p className="mt-4 text-sm font-bold text-ink">{r.customerName}</p>
-                  <p className="text-xs text-muted">{r.product ? `${r.product.name} · ` : ''}{new Date(r.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</p>
+                  <p className="text-xs text-muted">{r.product && !product ? `${r.product.name} · ` : ''}{new Date(r.createdAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}</p>
                 </li>
               ))}
             </ul>
           </>
-        ) : <p className="mt-4 max-w-md text-muted">No reviews yet. Be the first to tell us about your MAI WADI experience.</p>}
+        ) : <p className="mt-4 max-w-md text-muted">{product ? `No reviews of ${product.name} yet. Be the first to review it.` : 'No reviews yet. Be the first to tell us about your MAI WADI experience.'}</p>}
       </div>
 
       <div className="card h-fit p-6 sm:p-8 lg:sticky lg:top-28">
@@ -119,7 +122,7 @@ export default function Reviews({ products = [] }: { products?: Product[] }) {
               {field('email', 'Email (optional)', { type: 'email', autoComplete: 'email' })}
               {field('phone', 'Phone (optional)', { type: 'tel', autoComplete: 'tel' })}
             </div>
-            {products.length > 0 && (
+            {product ? <p className="-mt-2 text-sm text-muted">Reviewing <b className="text-ink">{product.name}</b></p> : products.length > 0 && (
               <div>
                 <label htmlFor="rv-product" className="label">Product (optional)</label>
                 <select id="rv-product" className="input" value={form.product} onChange={set('product')}>

@@ -441,6 +441,14 @@ test('reviews: pending until approved, one-time email links, admin moderation', 
   assert.deepEqual([live.length, live[0].customerName, live[0].email], [1, 'Sara <b>', undefined]);
   assert.equal((await page('POST')).status, 410); // token retired
   assert.equal((await page('GET')).status, 410);
+  const productId = (await call('/products')).body.items[0]._id;
+  assert.equal((await submit({ customerName: 'Noor', rating: 4, comment: 'Clean taste, sturdy can', product: productId })).status, 201);
+  await new Promise((r) => setImmediate(r));
+  const productLink = sent[1].html.match(/href="([^"]+action=approve)"/)![1].replace(/&amp;/g, '&');
+  await fetch(base + productLink.slice(productLink.indexOf('/api') + 4), { method: 'POST' });
+  const forProduct = (await call(`/reviews/approved?product=${productId}`)).body;
+  assert.deepEqual(forProduct.map((r: { customerName: string }) => r.customerName), ['Noor']); // product page shows only its own
+  assert.equal((await call('/reviews/approved')).body.length, 2);
 
   // admin panel: protected, filters, reject, delete
   assert.equal((await call('/reviews/admin')).status, 401);
@@ -449,7 +457,7 @@ test('reviews: pending until approved, one-time email links, admin moderation', 
   assert.equal(pending.total, 1);
   const id = pending.items[0]._id;
   assert.equal((await call(`/reviews/${id}/status`, { method: 'PATCH', cookie: admin, admin: true, body: { status: 'REJECTED' } })).body.status, 'REJECTED');
-  assert.equal((await call('/reviews/approved')).body.length, 1);
+  assert.equal((await call('/reviews/approved')).body.length, 2);
   assert.equal((await call(`/reviews/${id}`, { method: 'DELETE', cookie: admin, admin: true })).status, 200);
-  assert.equal((await call('/reviews/admin', { cookie: admin, admin: true })).body.total, 1);
+  assert.equal((await call('/reviews/admin', { cookie: admin, admin: true })).body.total, 2);
 });
